@@ -133,6 +133,6 @@ private recordsOf(r: CsvReader) -> Result[Vector[CsvRecord], CsvError]
 // The delimiter `c` as the byte it is written as; a trap where it cannot separate fields: a quote, a
 // line end, or a character outside ASCII.
 private delimiterByte(c: char) -> int
-  if c == '"' || c == '\r' || c == '\n' || int(c) >= 0x80
+  if c == '"' or c == '\r' or c == '\n' or int(c) >= 0x80
     fail(f"a CSV delimiter is an ASCII character other than a quote or a line end, not U+${int(c)}%04X")
   int(c)

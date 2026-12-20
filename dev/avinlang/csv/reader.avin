@@ -72,13 +72,13 @@ class CsvReader(private val source: Reader, private val delimiter: char, private
   lastRowLine -> long = rowLine
 
   private row() -> Result[Option[Vector[string]], CsvError]
-    if !started
+    if not started
       started = true
       skipByteOrderMark()
     loop
       val b = peekByte()
       if b < 0 then return endOfText()
-      if b == 0x0a || b == 0x0d then takeLineEnd() else break
+      if b == 0x0a or b == 0x0d then takeLineEnd() else break
     rowLine = line
     fields.clear()
     loop
@@ -104,7 +104,7 @@ class CsvReader(private val source: Reader, private val delimiter: char, private
     if peekByte() == int('"') then return quoted()
     loop
       val b = peekByte()
-      if b < 0 || b == delim || b == 0x0a || b == 0x0d then break
+      if b < 0 or b == delim or b == 0x0a or b == 0x0d then break
       if b == int('"') then return Err(fault("a quote inside a field that does not begin with one"))
       field.addOne(byte(b))
       take()
@@ -125,7 +125,7 @@ class CsvReader(private val source: Reader, private val delimiter: char, private
         take()
       field.addOne(byte(b))
     val after = peekByte()
-    if after >= 0 && after != delim && after != 0x0a && after != 0x0d
+    if after >= 0 and after != delim and after != 0x0a and after != 0x0d
       return Err(fault("expected the delimiter or the end of the line after a quoted field"))
     text(openLine, openColumn)
 
@@ -136,20 +136,20 @@ class CsvReader(private val source: Reader, private val delimiter: char, private
 
   private skipByteOrderMark()
     ensure(3)
-    if chunk.length - pos >= 3 && chunk(pos) == byte(0xef) && chunk(
+    if chunk.length - pos >= 3 and chunk(pos) == byte(0xef) and chunk(
       pos + 1
-    ) == byte(0xbb) && chunk(pos + 2) == byte(0xbf)
+    ) == byte(0xbb) and chunk(pos + 2) == byte(0xbf)
       pos += 3
 
   // Moves past the line end at `pos`: a line feed, a carriage return, or the two together.
   private takeLineEnd()
     val b = peekByte()
     take()
-    if b == 0x0d && peekByte() == 0x0a then take()
+    if b == 0x0d and peekByte() == 0x0a then take()
 
   // The byte at `pos`, or -1 at the end of the text.
   private peekByte() -> int
-    if pos >= chunk.length && !refill() then return -1
+    if pos >= chunk.length and not refill() then return -1
     int(chunk(pos))
 
   // Moves past the byte at `pos`, which is there, counting the line and column. A carriage return
@@ -179,7 +179,7 @@ class CsvReader(private val source: Reader, private val delimiter: char, private
 
   // Reads until `n` bytes are left in `chunk`, or the text ends first.
   private ensure(n: int)
-    while chunk.length - pos < n && !ended
+    while chunk.length - pos < n and not ended
       val more = fetch()
       if more.length > 0
         val joined = Buffer[byte]()
