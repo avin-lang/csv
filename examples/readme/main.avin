@@ -9,7 +9,7 @@ totalBytes(name: string) -> Result[long, Error]
   val r = CsvReader.fromReader(fs.open(name)?)
   var sum: long = 0
   while r.nextRecord()? is Some(rec)
-    sum += long(rec("bytes").toInt())
+    sum += long(rec("bytes").toInt)
   Ok(sum)
 
 main()

@@ -90,7 +90,7 @@ manyRows()
   var sum: long = 0
   while r.next().ok.get is Some(row)
     rows += 1
-    sum += long(row(2).toInt())
+    sum += long(row(2).toInt)
   assertEq(rows, 20000)
   assertEq(sum, long(19999) * 20000)
   assertEq(r.lastRowLine, long(39999))

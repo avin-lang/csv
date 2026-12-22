@@ -26,7 +26,7 @@ byName()
   assertEq(ada.get(-1), None)
   assertEq(ps(1)("name"), "Grace \"Amazing\"")
   assertEq(ps(1)("note, quoted"), "two\nlines")
-  assertEq(ps.map(p -> p("born").toInt()).sum, 3721)
+  assertEq(ps.map(p -> p("born").toInt).sum, 3721)
 
 @test("a record's header, size, `has`, map and display")
 recordParts()
