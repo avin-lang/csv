@@ -82,7 +82,7 @@ totalBytes(name: string) -> Result[long, Error]
   val r = CsvReader.fromReader(fs.open(name)?)
   var sum: long = 0
   while r.nextRecord()? is Some(rec)
-    sum += long(rec("bytes").toInt())
+    sum += long(rec("bytes").toInt)
   Ok(sum)
 ```
 
@@ -184,5 +184,5 @@ Choices RFC 4180 leaves open, made here; each says why and what else was weighed
 8. **The column of a ragged-row error is 1**, the row's start, not the extra or missing field.
    *Why:* the fault is the row as a whole. 
 9. **Fields are strings.** No type conversion or derived decoding of a program's own types yet; a
-   record's fields are converted by the caller (`rec("n").toInt()`). *Alternative:* a decoder
+   record's fields are converted by the caller (`rec("n").toInt`). *Alternative:* a decoder
    derived for a data type, as `avin.json` has; a natural next step.
