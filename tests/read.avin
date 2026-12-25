@@ -86,7 +86,7 @@ bytes()
 @test("wide rows and long fields")
 large()
   val wide = Buffer[string]()
-  for i in 0 ..< 1000
+  for i in 0..<1000
     wide.addOne(s"f$i")
   val row = csv.parse(wide.mkString(",")).ok.get(0)
   assertEq(row.length, 1000)

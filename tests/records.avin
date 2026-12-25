@@ -7,9 +7,7 @@ import dev.avinlang.csv as csv
 import dev.avinlang.csv.{CsvReader, CsvRecord}
 
 people() -> Vector[CsvRecord] =
-  csv.parseRecords(
-    "name,born,\"note, quoted\"\r\nAda,1815,first\r\n\"Grace \"\"Amazing\"\"\",1906,\"two\nlines\"\r\n"
-  ).ok.get
+  csv.parseRecords("name,born,\"note, quoted\"\r\nAda,1815,first\r\n\"Grace \"\"Amazing\"\"\",1906,\"two\nlines\"\r\n").ok.get
 
 @test("fields are found by their column's name and by position")
 byName()
@@ -63,11 +61,11 @@ oneEmptyField()
 raggedRows()
   assertEq(
     s"${csv.parseRecords("a,b\n1,2,3\n").err.get}",
-    "the row has 3 fields where the header names 2 at line 2, column 1"
+    "the row has 3 fields where the header names 2 at line 2, column 1",
   )
   assertEq(
     s"${csv.parseRecords("a,b\n1,2\n\n3\n").err.get}",
-    "the row has 1 field where the header names 2 at line 4, column 1"
+    "the row has 1 field where the header names 2 at line 4, column 1",
   )
 
 @test("a name written twice finds its first column")
@@ -103,8 +101,8 @@ readerSkipsRagged()
       "line 2: 1=a",
       "skipped: the row has 1 field where the header names 2 at line 3, column 1",
       "skipped: the row has 3 fields where the header names 2 at line 4, column 1",
-      "line 5: 4=d"
-    ]
+      "line 5: 4=d",
+    ],
   )
   assertEq(r.nextRecord().ok.get.isEmpty, true)
   assertEq(r.next().ok.get, None)
@@ -123,7 +121,7 @@ implicitHeader()
 sharedHeader()
   val lines = Buffer[string]()
   lines.addOne("i,sq")
-  for i in 0 ..< 200
+  for i in 0..<200
     lines.addOne(s"$i,${i * i}")
   val rs = csv.parseRecords(lines.mkString("\n")).ok.get
   assertEq(rs.length, 200)

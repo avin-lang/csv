@@ -51,7 +51,8 @@ class CsvRecord(val header: CsvHeader, val fields: Vector[string])
   get(name: string) -> Option[string] = header.column(name).map(i -> fields(i))
 
   // The field at `index`, counted from 0, or `None` where there is no such column.
-  get(index: int) -> Option[string] = if 0 <= index < fields.length then Some(fields(index)) else None
+  get(index: int) -> Option[string] =
+    if 0 <= index < fields.length then Some(fields(index)) else None
 
   // As `get(name)`, and a trap naming the column where the header has none of that name.
   apply(name: string) -> string
@@ -84,7 +85,7 @@ impl Display for CsvRecord
   display(out: Writer, spec: FormatSpec)
     val text = StringWriter()
     text.writeChar('{')
-    for i in 0 ..< fields.length
+    for i in 0..<fields.length
       if i > 0 then text.write(", ")
       text.write(header.names(i))
       text.write(": ")
@@ -94,28 +95,26 @@ impl Display for CsvRecord
 
 // Every row of `text`, each a vector of its fields, or the first thing wrong with it. A leading byte
 // order mark is not part of the first field.
-parse(text: string, delimiter: char = ',') -> Result[Vector[Vector[string]], CsvError] = rowsOf(
-  CsvReader.fromString(text, delimiter)
-)
+parse(text: string, delimiter: char = ',') -> Result[Vector[Vector[string]], CsvError] =
+  rowsOf(CsvReader.fromString(text, delimiter))
 
 // As `parse(text)`, for text given as its UTF-8 bytes; a field that is not UTF-8 is an error at its
 // start.
 parse(
     bytes: Array[byte],
-    delimiter: char = ','
+    delimiter: char = ',',
 ) -> Result[Vector[Vector[string]], CsvError] = rowsOf(CsvReader.fromBytes(bytes, delimiter))
 
 // The rows of `text` after its first, the header, each a record whose fields are found by their
 // column's name; an error where a row's number of fields is not the header's. Text with no rows at
 // all has no records.
-parseRecords(text: string, delimiter: char = ',') -> Result[Vector[CsvRecord], CsvError] = recordsOf(
-  CsvReader.fromString(text, delimiter)
-)
+parseRecords(text: string, delimiter: char = ',') -> Result[Vector[CsvRecord], CsvError] =
+  recordsOf(CsvReader.fromString(text, delimiter))
 
 // As `parseRecords(text)`, for text given as its UTF-8 bytes.
 parseRecords(
     bytes: Array[byte],
-    delimiter: char = ','
+    delimiter: char = ',',
 ) -> Result[Vector[CsvRecord], CsvError] = recordsOf(CsvReader.fromBytes(bytes, delimiter))
 
 private rowsOf(r: CsvReader) -> Result[Vector[Vector[string]], CsvError]
@@ -134,5 +133,7 @@ private recordsOf(r: CsvReader) -> Result[Vector[CsvRecord], CsvError]
 // line end, or a character outside ASCII.
 private delimiterByte(c: char) -> int
   if c == '"' or c == '\r' or c == '\n' or int(c) >= 0x80
-    fail(f"a CSV delimiter is an ASCII character other than a quote or a line end, not U+${int(c)}%04X")
+    fail(
+      f"a CSV delimiter is an ASCII character other than a quote or a line end, not U+${int(c)}%04X"
+    )
   int(c)

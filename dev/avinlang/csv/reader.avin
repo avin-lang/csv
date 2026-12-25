@@ -21,7 +21,11 @@ private object NoInput: Reader
 // the row after it.
 //
 // A reader belongs to the thread that reads it, as its source does.
-class CsvReader(private val source: Reader, private val delimiter: char, private var chunk: Array[byte])
+class CsvReader(
+    private val source: Reader,
+    private val delimiter: char,
+    private var chunk: Array[byte],
+)
   private val delim: int = delimiterByte(delimiter)
   // The next byte to read in `chunk`.
   private var pos = 0
@@ -65,7 +69,11 @@ class CsvReader(private val source: Reader, private val delimiter: char, private
       Some(row) -> row
       None -> return Ok(None)
     if fieldsOf.length != h.size
-      return Err(CsvError(s"the row has ${count(fieldsOf.length)} where the header names ${h.size}", rowLine, 1))
+      return Err(CsvError(
+        s"the row has ${count(fieldsOf.length)} where the header names ${h.size}",
+        rowLine,
+        1,
+      ))
     Ok(Some(CsvRecord(h, fieldsOf)))
 
   // The line the last row given began on, counted from 1.
@@ -130,15 +138,19 @@ class CsvReader(private val source: Reader, private val delimiter: char, private
     text(openLine, openColumn)
 
   // The field's bytes as text, or an error at its start where they are not UTF-8.
-  private text(startLine: long, startColumn: long) -> Result[string, CsvError] = string.fromUtf8(field.toArray()) match
+  private text(
+      startLine: long,
+      startColumn: long,
+  ) -> Result[string, CsvError] = string.fromUtf8(field.toArray()) match
     Ok(s) -> Ok(s)
     Err(_) -> Err(CsvError("a field that is not UTF-8", startLine, startColumn))
 
   private skipByteOrderMark()
     ensure(3)
-    if chunk.length - pos >= 3 and chunk(pos) == byte(0xef) and chunk(
-      pos + 1
-    ) == byte(0xbb) and chunk(pos + 2) == byte(0xbf)
+    if (chunk.length - pos >= 3
+        and chunk(pos) == byte(0xef)
+        and chunk(pos + 1) == byte(0xbb)
+        and chunk(pos + 2) == byte(0xbf))
       pos += 3
 
   // Moves past the line end at `pos`: a line feed, a carriage return, or the two together.
@@ -183,7 +195,7 @@ class CsvReader(private val source: Reader, private val delimiter: char, private
       val more = fetch()
       if more.length > 0
         val joined = Buffer[byte]()
-        for i in pos ..< chunk.length
+        for i in pos..<chunk.length
           joined.addOne(chunk(i))
         for b in more
           joined.addOne(b)
@@ -209,10 +221,13 @@ count(n) = s"$n fields"
 object CsvReader
   // A reader of the text `source` gives, read a piece at a time as rows are asked for, its fields
   // separated by `delimiter`.
-  fromReader(source: Reader, delimiter: char = ',') -> CsvReader = CsvReader(source, delimiter, Array.empty[byte]())
+  fromReader(source: Reader, delimiter: char = ',') -> CsvReader =
+    CsvReader(source, delimiter, Array.empty[byte]())
 
   // A reader of `text`.
-  fromString(text: string, delimiter: char = ',') -> CsvReader = CsvReader(NoInput, delimiter, text.utf8)
+  fromString(text: string, delimiter: char = ',') -> CsvReader =
+    CsvReader(NoInput, delimiter, text.utf8)
 
   // A reader of text given as its UTF-8 bytes.
-  fromBytes(bytes: Array[byte], delimiter: char = ',') -> CsvReader = CsvReader(NoInput, delimiter, bytes)
+  fromBytes(bytes: Array[byte], delimiter: char = ',') -> CsvReader =
+    CsvReader(NoInput, delimiter, bytes)

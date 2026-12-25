@@ -23,9 +23,18 @@ unterminated()
 
 @test("a quote inside a field that does not begin with one is an error at the quote")
 strayQuote()
-  assertEq(problem("ab\"c\n"), "a quote inside a field that does not begin with one at line 1, column 3")
-  assertEq(problem("a\nb,c\"d\n"), "a quote inside a field that does not begin with one at line 2, column 4")
-  assertEq(problem("😀😀,a\"\n"), "a quote inside a field that does not begin with one at line 1, column 5")
+  assertEq(
+    problem("ab\"c\n"),
+    "a quote inside a field that does not begin with one at line 1, column 3",
+  )
+  assertEq(
+    problem("a\nb,c\"d\n"),
+    "a quote inside a field that does not begin with one at line 2, column 4",
+  )
+  assertEq(
+    problem("😀😀,a\"\n"),
+    "a quote inside a field that does not begin with one at line 1, column 5",
+  )
 
 @test("anything but the delimiter or a line end after a closing quote is an error where it stands")
 afterClosingQuote()

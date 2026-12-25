@@ -18,7 +18,10 @@ unquoted()
 @test("a field holding the delimiter, a quote, a carriage return or a line feed is quoted, quotes doubled")
 quotedWhereNeeded()
   assertEq(csv.renderRow(["a,b", "say \"hi\"", "\""]), "\"a,b\",\"say \"\"hi\"\"\",\"\"\"\"\n")
-  assertEq(csv.renderRow(["line\nbreak", "cr\rhere", "crlf\r\n"]), "\"line\nbreak\",\"cr\rhere\",\"crlf\r\n\"\n")
+  assertEq(
+    csv.renderRow(["line\nbreak", "cr\rhere", "crlf\r\n"]),
+    "\"line\nbreak\",\"cr\rhere\",\"crlf\r\n\"\n",
+  )
   assertEq(csv.renderRow(["é,ü", "😀\"😀"]), "\"é,ü\",\"😀\"\"😀\"\n")
 
 @test("the only field of a row, empty, is quoted; a row of no fields is an empty line")
@@ -68,7 +71,7 @@ roundTrips()
     ["\n", "\r\n", "\r"],
     ["日本", "😀"],
     [" ", "\t"],
-    ["a", ""]
+    ["a", ""],
   ]
   assert(roundTrip(tricky))
   assert(roundTrip(tricky, crlf = true))
@@ -77,6 +80,6 @@ roundTrips()
   assert(roundTrip([]))
   assert(roundTrip([["only"]]))
   val many = Buffer[Vector[string]]()
-  for i in 0 ..< 300
+  for i in 0..<300
     many.addOne([s"$i", s"q\"$i", if i rem 2 == 0 then "" else "x,y"])
   assert(roundTrip(many.toVector))

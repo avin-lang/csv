@@ -7,17 +7,23 @@ import dev.avinlang.csv.{CsvReader, CsvWriter}
 
 record() -> csv.CsvRecord = csv.parseRecords("a,b\n1,2\n").ok.get(0)
 
-@test("a record's apply by name traps naming the column", should_trap: "no column \"c\" in this CSV record")
+@test(
+    "a record's apply by name traps naming the column",
+    should_trap: "no column \"c\" in this CSV record",
+)
 missingName()
   record()("c")
 
-@test("a record's apply by index traps naming the index", should_trap: "no column 2 in this CSV record")
+@test(
+    "a record's apply by index traps naming the index",
+    should_trap: "no column 2 in this CSV record",
+)
 missingIndex()
   record()(2)
 
 @test(
     "a quote cannot be a delimiter",
-    should_trap: "a CSV delimiter is an ASCII character other than a quote or a line end, not U+0022"
+    should_trap: "a CSV delimiter is an ASCII character other than a quote or a line end, not U+0022",
 )
 quoteDelimiter()
   val _ = csv.parse("a", '"') // the call traps before it answers

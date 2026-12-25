@@ -34,7 +34,7 @@ byteAtATime()
     "\u{FE}",
     "\"\"",
     "a\r",
-    "\r\n\r\n"
+    "\r\n\r\n",
   ]
   for t in texts
     assertEq(all(CsvReader.fromReader(Trickle(t.utf8))), csv.parse(t).ok.get)
@@ -59,7 +59,10 @@ recordsAcrossPieces()
 fromFile()
   val dir = fs.createTempDir("csv-stream").ok.get
   val name = dir + "/people.csv"
-  fs.writeText(name, csv.render([["name", "born"], ["Ada", "1815"], ["Grace, \"Amazing\"", "1906"]])).ok.get
+  fs.writeText(
+    name,
+    csv.render([["name", "born"], ["Ada", "1815"], ["Grace, \"Amazing\"", "1906"]]),
+  ).ok.get
   val r = CsvReader.fromReader(fs.open(name).ok.get)
   val names = Buffer[string]()
   while r.nextRecord().ok.get is Some(rec)
